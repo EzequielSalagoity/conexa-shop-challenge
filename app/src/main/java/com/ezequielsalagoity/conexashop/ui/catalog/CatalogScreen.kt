@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezequielsalagoity.conexashop.R
 import com.ezequielsalagoity.conexashop.domain.model.DataError
 import com.ezequielsalagoity.conexashop.domain.model.ProductSort
-import com.ezequielsalagoity.conexashop.ui.components.CartBadgeIcon
+import com.ezequielsalagoity.conexashop.ui.components.CartButton
 import com.ezequielsalagoity.conexashop.ui.components.ErrorContent
 import com.ezequielsalagoity.conexashop.ui.components.LoadingContent
 import com.ezequielsalagoity.conexashop.ui.components.MessageContent
@@ -38,7 +38,11 @@ import com.ezequielsalagoity.conexashop.ui.theme.ConexaShopTheme
 
 /** Punto de entrada con estado: conecta el ViewModel con la pantalla sin estado. */
 @Composable
-fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hiltViewModel()) {
+fun CatalogRoute(
+    onCartClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CatalogViewModel = hiltViewModel()
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
     CatalogScreen(
@@ -51,6 +55,7 @@ fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hi
         onAddToCart = viewModel::onAddToCart,
         onDecreaseInCart = viewModel::onDecreaseInCart,
         onRetry = viewModel::onRetry,
+        onCartClick = onCartClick,
         modifier = modifier
     )
 }
@@ -67,6 +72,7 @@ fun CatalogScreen(
     onAddToCart: (Int) -> Unit,
     onDecreaseInCart: (Int) -> Unit,
     onRetry: () -> Unit,
+    onCartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -78,7 +84,7 @@ fun CatalogScreen(
                     if (uiState is CatalogUiState.Success) {
                         SortMenuButton(selectedSort = uiState.sort, onSortSelect = onSortSelect)
                     }
-                    CartBadgeIcon(count = cartCount, modifier = Modifier.padding(end = 12.dp))
+                    CartButton(count = cartCount, onClick = onCartClick, modifier = Modifier.padding(end = 8.dp))
                 }
             )
         }
@@ -204,14 +210,15 @@ private fun CatalogScreenPreview(uiState: CatalogUiState, query: String = "") {
     ConexaShopTheme {
         CatalogScreen(
             uiState = uiState,
-            cartCount = 3,
+            cartCount = 120,
             query = query,
             onQueryChange = {},
             onCategorySelect = {},
             onSortSelect = {},
             onAddToCart = {},
             onDecreaseInCart = {},
-            onRetry = {}
+            onRetry = {},
+            onCartClick = {}
         )
     }
 }

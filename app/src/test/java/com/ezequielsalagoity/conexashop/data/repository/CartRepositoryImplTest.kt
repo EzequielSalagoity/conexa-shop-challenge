@@ -5,6 +5,7 @@ import com.ezequielsalagoity.conexashop.data.local.CartDao
 import com.ezequielsalagoity.conexashop.data.local.CartItemEntity
 import com.ezequielsalagoity.conexashop.domain.model.CartItem
 import com.ezequielsalagoity.conexashop.testutil.product
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -51,5 +52,21 @@ class CartRepositoryImplTest {
         repository.decreaseQuantity(1)
 
         coVerify { dao.decrementOrDelete(1) }
+    }
+
+    @Test
+    fun `sumar, quitar y vaciar delegan en el DAO`() = runTest {
+        // increment devuelve las filas actualizadas (Int): relaxUnitFun solo cubre funciones que devuelven Unit.
+        coEvery { dao.increment(1) } returns 1
+
+        repository.increaseQuantity(1)
+        repository.removeProduct(2)
+        repository.clear()
+
+        coVerify {
+            dao.increment(1)
+            dao.delete(2)
+            dao.deleteAll()
+        }
     }
 }

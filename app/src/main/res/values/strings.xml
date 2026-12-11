@@ -20,4 +20,18 @@
     <string name="cart_increase">Add one</string>
     <string name="cart_decrease">Remove one</string>
     <string name="cart_title">Cart</string>
+    <string name="navigate_back">Back</string>
+    <string name="cart_empty">Your cart is empty.</string>
+    <string name="cart_remove">Remove from cart</string>
+    <string name="cart_unit_price">%1$s each</string>
+    <string name="cart_total">Total</string>
+    <string name="cart_clear">Empty cart</string>
+    <string name="cart_clear_title">Empty the cart?</string>
+    <string name="cart_clear_message">All products will be removed from your cart.</string>
+    <string name="cart_clear_confirm">Empty</string>
+    <string name="cancel">Cancel</string>
+    <plurals name="cart_units">
+        <item quantity="one">%d product</item>
+        <item quantity="other">%d products</item>
+    </plurals>
 </resources>

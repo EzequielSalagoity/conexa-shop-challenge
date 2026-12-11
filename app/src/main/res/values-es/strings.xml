@@ -18,4 +18,19 @@
     <string name="cart_increase">Sumar uno</string>
     <string name="cart_decrease">Quitar uno</string>
     <string name="cart_title">Carrito</string>
+    <string name="navigate_back">Volver</string>
+    <string name="cart_empty">Tu carrito está vacío.</string>
+    <string name="cart_remove">Quitar del carrito</string>
+    <string name="cart_unit_price">%1$s c/u</string>
+    <string name="cart_total">Total</string>
+    <string name="cart_clear">Vaciar carrito</string>
+    <string name="cart_clear_title">¿Vaciar el carrito?</string>
+    <string name="cart_clear_message">Se van a quitar todos los productos del carrito.</string>
+    <string name="cart_clear_confirm">Vaciar</string>
+    <string name="cancel">Cancelar</string>
+    <plurals name="cart_units">
+        <item quantity="one">%d producto</item>
+        <item quantity="many">%d productos</item>
+        <item quantity="other">%d productos</item>
+    </plurals>
 </resources>
