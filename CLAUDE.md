@@ -9,7 +9,8 @@ Consume la [FakeStore API](https://fakestoreapi.com). Entrega: lunes 14/12/2026.
 - **Consultar siempre antes de tomar una decisión** técnica o de producto. Si hay ambigüedad sobre qué skill usar, preguntar.
 - Explicar el código nuevo con su equivalente en Flutter (BLoC/Cubit, Dio, get_it, sqflite, GoRouter, etc.).
 - Un branch y un PR por paso del cronograma, con commits convencionales (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `ci:`). Se mergea con el CI en verde.
-- `AI-LOG.md`: al cerrar cada paso, proponer las entradas nuevas y agregarlas solo si se aprueban.
+- AI-LOG: se registra en un doc aparte (no en el repo) con el contexto de cada decisión, interacción y error de la IA.
+  Al final del proyecto se eligen las mejores entradas y recién ahí se crea `AI-LOG.md`.
 - No se puede compilar Android desde el entorno de Claude: el CI de GitHub Actions y Android Studio son la verificación.
 
 ## Arquitectura
