@@ -14,4 +14,13 @@ interface CartRepository {
 
     /** Quita una unidad: si la cantidad era 1, saca el producto del carrito. */
     suspend fun decreaseQuantity(productId: Int)
+
+    /** Suma una unidad a un producto que ya está en el carrito. */
+    suspend fun increaseQuantity(productId: Int)
+
+    /** Saca el producto del carrito sin importar la cantidad. */
+    suspend fun removeProduct(productId: Int)
+
+    /** Vacía el carrito. */
+    suspend fun clear()
 }

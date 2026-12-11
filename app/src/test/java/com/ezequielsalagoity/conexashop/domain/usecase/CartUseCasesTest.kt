@@ -65,4 +65,25 @@ class CartUseCasesTest {
 
         coVerify(exactly = 1) { repository.decreaseQuantity(7) }
     }
+
+    @Test
+    fun `IncreaseCartItem delega en el repositorio`() = runTest {
+        IncreaseCartItemUseCase(repository)(7)
+
+        coVerify(exactly = 1) { repository.increaseQuantity(7) }
+    }
+
+    @Test
+    fun `RemoveFromCart delega en el repositorio`() = runTest {
+        RemoveFromCartUseCase(repository)(7)
+
+        coVerify(exactly = 1) { repository.removeProduct(7) }
+    }
+
+    @Test
+    fun `ClearCart delega en el repositorio`() = runTest {
+        ClearCartUseCase(repository)()
+
+        coVerify(exactly = 1) { repository.clear() }
+    }
 }

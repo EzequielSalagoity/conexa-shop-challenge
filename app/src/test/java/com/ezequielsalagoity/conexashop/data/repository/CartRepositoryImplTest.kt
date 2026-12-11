@@ -52,4 +52,17 @@ class CartRepositoryImplTest {
 
         coVerify { dao.decrementOrDelete(1) }
     }
+
+    @Test
+    fun `sumar, quitar y vaciar delegan en el DAO`() = runTest {
+        repository.increaseQuantity(1)
+        repository.removeProduct(2)
+        repository.clear()
+
+        coVerify {
+            dao.increment(1)
+            dao.delete(2)
+            dao.deleteAll()
+        }
+    }
 }
