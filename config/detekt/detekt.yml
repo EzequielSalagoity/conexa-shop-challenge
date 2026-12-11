@@ -1,0 +1,27 @@
+# Configuración de detekt: se aplica sobre la config por defecto (buildUponDefaultConfig = true).
+# Solo se listan los ajustes necesarios para Jetpack Compose.
+
+naming:
+  FunctionNaming:
+    # Los composables se nombran en PascalCase por convención.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    # Colores y otros tokens del tema son vals de nivel superior en PascalCase.
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    # Los composables reciben estado y callbacks como parámetros.
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Colores (0xFF...), tamaños y previews.
+    ignorePropertyDeclaration: true
+    ignoreAnnotated: ['Composable', 'Preview']
+  UnusedPrivateFunction:
+    # Las funciones @Preview son privadas y solo las usa Android Studio.
+    ignoreAnnotated: ['Preview']
