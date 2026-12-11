@@ -1,0 +1,7 @@
+<resources>
+    <string name="retry">Reintentar</string>
+    <string name="catalog_empty">No hay productos para mostrar.</string>
+    <string name="error_network">Revisá tu conexión a internet y volvé a intentar.</string>
+    <string name="error_server">La tienda no responde en este momento. Probá de nuevo más tarde.</string>
+    <string name="error_unknown">Algo salió mal al cargar el catálogo.</string>
+</resources>
