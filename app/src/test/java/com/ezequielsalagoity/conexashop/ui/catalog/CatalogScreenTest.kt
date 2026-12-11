@@ -154,6 +154,18 @@ class CatalogScreenTest {
     }
 
     @Test
+    fun `tocar un ícono de la barra superior le quita el foco al buscador`() {
+        setScreen(success())
+        val searchField = composeRule.onNode(hasSetTextAction())
+        searchField.performClick()
+        searchField.assertIsFocused()
+
+        composeRule.onNodeWithContentDescription(string(R.string.settings_title)).performClick()
+
+        searchField.assertIsNotFocused()
+    }
+
+    @Test
     fun `scrollear la grilla le quita el foco al buscador`() {
         val manyProducts = (1..20).map { ProductItemUi(it, "Product $it", "", "1000".toBigDecimal()) }
         setScreen(success(products = manyProducts))

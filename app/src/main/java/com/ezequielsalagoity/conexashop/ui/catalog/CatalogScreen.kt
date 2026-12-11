@@ -38,7 +38,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -113,8 +114,23 @@ fun CatalogScreen(
             if (result == SnackbarResult.ActionPerformed) onRetry()
         }
     }
+    // Compose no cierra el teclado al tocar afuera: el foco queda en el buscador hasta que algo lo saca.
+    // Cualquier toque fuera del buscador (contenido, barra superior o sus íconos) se lo saca.
+    val focusManager = LocalFocusManager.current
+    // Se leen solo dentro de pointerInput (no en la composición), así que actualizarlos no recompone.
+    var searchFieldBounds by remember { mutableStateOf(Rect.Zero) }
+    var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier
+            .onGloballyPositioned { screenCoordinates = it }
+            .pointerInput(focusManager) {
+                // Pass Initial: se ve el toque antes que los hijos y sin consumirlo, así los botones siguen andando.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val position = screenCoordinates?.localToWindow(down.position) ?: return@awaitEachGesture
+                    if (!searchFieldBounds.contains(position)) focusManager.clearFocus()
+                }
+            },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -151,6 +167,7 @@ fun CatalogScreen(
                 onCategorySelect = onCategorySelect,
                 onAddToCart = onAddToCart,
                 onDecreaseInCart = onDecreaseInCart,
+                onSearchFieldPositioned = { searchFieldBounds = it },
                 modifier = contentModifier
             )
         }
@@ -165,6 +182,7 @@ private fun CatalogContent(
     onCategorySelect: (String?) -> Unit,
     onAddToCart: (Int) -> Unit,
     onDecreaseInCart: (Int) -> Unit,
+    onSearchFieldPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyGridState()
@@ -179,11 +197,8 @@ private fun CatalogContent(
             gridState.scrollToItem(0)
         }
     }
-    // Compose no cierra el teclado al tocar afuera: el foco queda en el buscador hasta que algo lo saca.
-    // Se saca al tocar fuera del buscador o al scrollear la grilla con el dedo.
+    // El toque afuera lo detecta CatalogScreen (incluye la barra superior); acá solo el scroll de la grilla.
     val focusManager = LocalFocusManager.current
-    // Se lee solo dentro de pointerInput (no en la composición), así que actualizarlo no recompone.
-    var searchFieldBounds by remember { mutableStateOf(Rect.Zero) }
     val clearFocusOnUserScroll = remember(focusManager) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -193,24 +208,14 @@ private fun CatalogContent(
             }
         }
     }
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(focusManager) {
-                // Pass Initial: se ve el toque antes que los hijos y sin consumirlo, así los botones siguen andando.
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    if (!searchFieldBounds.contains(down.position)) focusManager.clearFocus()
-                }
-            }
-    ) {
+    Column(modifier = modifier.fillMaxSize()) {
         SearchField(
             query = query,
             onQueryChange = onQueryChange,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .onGloballyPositioned { searchFieldBounds = it.boundsInParent() }
+                .onGloballyPositioned { onSearchFieldPositioned(it.boundsInWindow()) }
         )
         CategoryChips(
             categories = uiState.categories,
