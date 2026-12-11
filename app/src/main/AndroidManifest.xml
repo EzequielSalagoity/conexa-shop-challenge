@@ -15,8 +15,14 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ConexaShop">
+        <!-- configChanges: al cambiar el idioma desde Ajustes la Activity no se recrea (evita el destello negro);
+             Compose recibe la nueva configuración y stringResource vuelve a leer los textos.
+             screenLayout: la primera vez que se pasa de "Sistema" a un idioma también cambian los bits de dirección
+             de layout que viven dentro de screenLayout (visto en logcat: wm_relaunch_resume_activity con 0x2104 =
+             locale | screenLayout | layoutDirection). Sin declararlo, ese primer cambio recreaba la Activity. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection|screenLayout"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.ConexaShop"
