@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezequielsalagoity.conexashop.domain.model.ThemeMode
 import com.ezequielsalagoity.conexashop.ui.navigation.ConexaShopNavHost
@@ -23,11 +24,17 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Antes de super.onCreate: cambia del tema de arranque al de la app al terminar la splash.
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // La splash se queda hasta tener el tema guardado, así el primer frame ya sale con el tema correcto.
+        splashScreen.setKeepOnScreenCondition { viewModel.themeMode.value == null }
         enableEdgeToEdge()
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-            val darkTheme = when (themeMode) {
+            // Sin tema todavía no se dibuja nada: la splash está tapando la pantalla.
+            val mode = themeMode ?: return@setContent
+            val darkTheme = when (mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true

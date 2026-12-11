@@ -18,10 +18,12 @@ class MainViewModelTest {
     private val repository = FakeSettingsRepository()
 
     @Test
-    fun `expone el tema elegido y sus cambios`() = runTest {
+    fun `empieza sin tema y después expone el elegido y sus cambios`() = runTest {
         val viewModel = MainViewModel(ObserveThemeModeUseCase(repository))
 
         viewModel.themeMode.test {
+            // null hasta que DataStore responde: es lo que mantiene la splash en pantalla.
+            assertEquals(null, awaitItem())
             assertEquals(ThemeMode.SYSTEM, awaitItem())
 
             repository.themeMode.value = ThemeMode.DARK
