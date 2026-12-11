@@ -27,6 +27,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Cotización fija USD -> ARS: dólar oficial BNA, venta, al 08/12/2026 (fuente: El Cronista).
+        buildConfigField("String", "USD_TO_ARS_RATE", "\"1645\"")
+        buildConfigField("String", "FAKE_STORE_BASE_URL", "\"https://fakestoreapi.com/\"")
     }
 
     buildTypes {
