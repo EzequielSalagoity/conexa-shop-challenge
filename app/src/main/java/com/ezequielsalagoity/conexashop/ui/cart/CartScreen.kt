@@ -2,12 +2,10 @@ package com.ezequielsalagoity.conexashop.ui.cart
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -168,28 +166,36 @@ private fun CartItemRow(
     modifier: Modifier = Modifier
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
-        // IntrinsicSize.Min hace que la fila mida lo que su contenido más alto: así la columna de la derecha puede
-        // ocupar todo el alto y separar el tacho (arriba) del subtotal (abajo).
         Row(
-            modifier = Modifier
-                .height(IntrinsicSize.Min)
-                .padding(12.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ProductImage(imageUrl = item.imageUrl, modifier = Modifier.size(72.dp), contentPadding = 4.dp)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Título con el tacho arriba a la derecha.
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = stringResource(R.string.cart_remove),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(R.string.cart_unit_price, item.unitPriceArs.formatAsArs()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                // Contador y subtotal en la misma fila, centrados verticalmente entre sí.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDecrease) {
                         Icon(
@@ -204,25 +210,13 @@ private fun CartItemRow(
                             contentDescription = stringResource(R.string.cart_increase)
                         )
                     }
-                }
-            }
-            Column(
-                modifier = Modifier.fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.End
-            ) {
-                IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete),
-                        contentDescription = stringResource(R.string.cart_remove),
-                        modifier = Modifier.size(20.dp)
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = item.subtotalArs.formatAsArs(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
                 }
-                Text(
-                    text = item.subtotalArs.formatAsArs(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
             }
         }
     }
