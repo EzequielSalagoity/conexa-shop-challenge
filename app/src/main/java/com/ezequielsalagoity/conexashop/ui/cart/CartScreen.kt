@@ -193,7 +193,8 @@ private fun CartItemRow(
                 Text(
                     text = stringResource(R.string.cart_unit_price, item.unitPriceArs.formatAsArs()),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
                 // Contador y subtotal en la misma fila, centrados verticalmente entre sí.
                 Row(verticalAlignment = Alignment.CenterVertically) {
