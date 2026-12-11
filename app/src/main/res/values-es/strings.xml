@@ -14,4 +14,8 @@
     <string name="sort_name_desc">Nombre: Z a A</string>
     <string name="sort_price_asc">Precio: menor a mayor</string>
     <string name="sort_price_desc">Precio: mayor a menor</string>
+    <string name="cart_add">Agregar</string>
+    <string name="cart_increase">Sumar uno</string>
+    <string name="cart_decrease">Quitar uno</string>
+    <string name="cart_title">Carrito</string>
 </resources>

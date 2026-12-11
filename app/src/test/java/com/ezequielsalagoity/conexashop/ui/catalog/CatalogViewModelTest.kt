@@ -3,13 +3,19 @@ package com.ezequielsalagoity.conexashop.ui.catalog
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import app.cash.turbine.turbineScope
 import com.ezequielsalagoity.conexashop.domain.model.DataError
 import com.ezequielsalagoity.conexashop.domain.model.DataResult
 import com.ezequielsalagoity.conexashop.domain.model.ProductSort
+import com.ezequielsalagoity.conexashop.domain.usecase.AddToCartUseCase
+import com.ezequielsalagoity.conexashop.domain.usecase.DecreaseCartItemUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.FilterProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.GetCategoriesUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.GetProductsUseCase
+import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartCountUseCase
+import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.PriceConverter
+import com.ezequielsalagoity.conexashop.testutil.FakeCartRepository
 import com.ezequielsalagoity.conexashop.testutil.FakeProductRepository
 import com.ezequielsalagoity.conexashop.testutil.MainDispatcherRule
 import com.ezequielsalagoity.conexashop.testutil.product
@@ -30,13 +36,18 @@ class CatalogViewModelTest {
     private val monitor = product(id = 3, title = "Monitor", price = "599.00", category = "electronics")
 
     private val repository = FakeProductRepository(DataResult.Success(listOf(backpack, ring, monitor)))
+    private val cartRepository = FakeCartRepository()
 
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = CatalogViewModel(
         savedStateHandle = savedStateHandle,
         getProducts = GetProductsUseCase(repository),
         getCategories = GetCategoriesUseCase(),
         filterProducts = FilterProductsUseCase(),
-        convertPrice = PriceConverter(usdToArsRate = "1645".toBigDecimal())
+        convertPrice = PriceConverter(usdToArsRate = "1645".toBigDecimal()),
+        observeCart = ObserveCartUseCase(cartRepository),
+        observeCartCount = ObserveCartCountUseCase(cartRepository),
+        addToCart = AddToCartUseCase(cartRepository),
+        decreaseCartItem = DecreaseCartItemUseCase(cartRepository)
     )
 
     private fun CatalogUiState.productIds() = (this as CatalogUiState.Success).products.map { it.id }
@@ -166,6 +177,36 @@ class CatalogViewModelTest {
             val restored = awaitItem() as CatalogUiState.Success
             assertEquals(listOf(4, 1), restored.productIds())
             assertEquals(ProductSort.NAME_DESC, restored.sort)
+        }
+    }
+
+    private fun CatalogUiState.quantityOf(id: Int) =
+        (this as CatalogUiState.Success).products.first { it.id == id }.quantityInCart
+
+    @Test
+    fun `agregar y restar actualiza la cantidad de la tarjeta y el contador`() = runTest {
+        val viewModel = createViewModel()
+
+        turbineScope {
+            val states = viewModel.uiState.testIn(backgroundScope)
+            val count = viewModel.cartCount.testIn(backgroundScope)
+            states.skipItems(2)
+            assertEquals(0, count.awaitItem())
+
+            viewModel.onAddToCart(1)
+            assertEquals(1, states.awaitItem().quantityOf(1))
+            assertEquals(1, count.awaitItem())
+
+            viewModel.onAddToCart(1)
+            assertEquals(2, states.awaitItem().quantityOf(1))
+            assertEquals(2, count.awaitItem())
+
+            viewModel.onDecreaseInCart(1)
+            viewModel.onDecreaseInCart(1)
+            testScheduler.advanceUntilIdle()
+            assertEquals(0, states.expectMostRecentItem().quantityOf(1))
+            assertEquals(0, count.expectMostRecentItem())
+            assertEquals(emptyList<Any>(), cartRepository.items.value)
         }
     }
 

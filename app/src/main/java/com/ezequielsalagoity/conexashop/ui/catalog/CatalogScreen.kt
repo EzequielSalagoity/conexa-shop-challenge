@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezequielsalagoity.conexashop.R
 import com.ezequielsalagoity.conexashop.domain.model.DataError
 import com.ezequielsalagoity.conexashop.domain.model.ProductSort
+import com.ezequielsalagoity.conexashop.ui.components.CartBadgeIcon
 import com.ezequielsalagoity.conexashop.ui.components.ErrorContent
 import com.ezequielsalagoity.conexashop.ui.components.LoadingContent
 import com.ezequielsalagoity.conexashop.ui.components.MessageContent
@@ -39,12 +40,16 @@ import com.ezequielsalagoity.conexashop.ui.theme.ConexaShopTheme
 @Composable
 fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
     CatalogScreen(
         uiState = uiState,
+        cartCount = cartCount,
         query = viewModel.query,
         onQueryChange = viewModel::onQueryChange,
         onCategorySelect = viewModel::onCategorySelect,
         onSortSelect = viewModel::onSortSelect,
+        onAddToCart = viewModel::onAddToCart,
+        onDecreaseInCart = viewModel::onDecreaseInCart,
         onRetry = viewModel::onRetry,
         modifier = modifier
     )
@@ -54,10 +59,13 @@ fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hi
 @Composable
 fun CatalogScreen(
     uiState: CatalogUiState,
+    cartCount: Int,
     query: String,
     onQueryChange: (String) -> Unit,
     onCategorySelect: (String?) -> Unit,
     onSortSelect: (ProductSort?) -> Unit,
+    onAddToCart: (Int) -> Unit,
+    onDecreaseInCart: (Int) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -70,6 +78,7 @@ fun CatalogScreen(
                     if (uiState is CatalogUiState.Success) {
                         SortMenuButton(selectedSort = uiState.sort, onSortSelect = onSortSelect)
                     }
+                    CartBadgeIcon(count = cartCount, modifier = Modifier.padding(end = 12.dp))
                 }
             )
         }
@@ -89,6 +98,8 @@ fun CatalogScreen(
                 query = query,
                 onQueryChange = onQueryChange,
                 onCategorySelect = onCategorySelect,
+                onAddToCart = onAddToCart,
+                onDecreaseInCart = onDecreaseInCart,
                 modifier = contentModifier
             )
         }
@@ -101,6 +112,8 @@ private fun CatalogContent(
     query: String,
     onQueryChange: (String) -> Unit,
     onCategorySelect: (String?) -> Unit,
+    onAddToCart: (Int) -> Unit,
+    onDecreaseInCart: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyGridState()
@@ -133,6 +146,8 @@ private fun CatalogContent(
             uiState.products.isNotEmpty() -> ProductGrid(
                 products = uiState.products,
                 gridState = gridState,
+                onAddToCart = onAddToCart,
+                onDecreaseInCart = onDecreaseInCart,
                 modifier = Modifier.weight(1f)
             )
 
@@ -147,7 +162,13 @@ private fun CatalogContent(
 }
 
 @Composable
-private fun ProductGrid(products: List<ProductItemUi>, gridState: LazyGridState, modifier: Modifier = Modifier) {
+private fun ProductGrid(
+    products: List<ProductItemUi>,
+    gridState: LazyGridState,
+    onAddToCart: (Int) -> Unit,
+    onDecreaseInCart: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     // Adaptive: entran tantas columnas de al menos 160 dp como permita el ancho (2 en un teléfono vertical).
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
@@ -158,7 +179,11 @@ private fun ProductGrid(products: List<ProductItemUi>, gridState: LazyGridState,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(items = products, key = { it.id }) { product ->
-            ProductCard(product = product)
+            ProductCard(
+                product = product,
+                onAddToCart = { onAddToCart(product.id) },
+                onDecreaseInCart = { onDecreaseInCart(product.id) }
+            )
         }
     }
 }
@@ -171,7 +196,7 @@ private fun DataError.messageRes(): Int = when (this) {
 
 private val previewProducts = listOf(
     ProductItemUi(1, "Fjallraven - Foldsack No. 1 Backpack", "", "180867.75".toBigDecimal()),
-    ProductItemUi(2, "Mens Casual Premium Slim Fit T-Shirts", "", "36677.69".toBigDecimal())
+    ProductItemUi(2, "Mens Casual Premium Slim Fit T-Shirts", "", "36677.69".toBigDecimal(), quantityInCart = 2)
 )
 
 @Composable
@@ -179,10 +204,13 @@ private fun CatalogScreenPreview(uiState: CatalogUiState, query: String = "") {
     ConexaShopTheme {
         CatalogScreen(
             uiState = uiState,
+            cartCount = 3,
             query = query,
             onQueryChange = {},
             onCategorySelect = {},
             onSortSelect = {},
+            onAddToCart = {},
+            onDecreaseInCart = {},
             onRetry = {}
         )
     }

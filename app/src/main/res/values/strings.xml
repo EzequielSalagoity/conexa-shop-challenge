@@ -16,4 +16,8 @@
     <string name="sort_name_desc">Name: Z to A</string>
     <string name="sort_price_asc">Price: low to high</string>
     <string name="sort_price_desc">Price: high to low</string>
+    <string name="cart_add">Add</string>
+    <string name="cart_increase">Add one</string>
+    <string name="cart_decrease">Remove one</string>
+    <string name="cart_title">Cart</string>
 </resources>

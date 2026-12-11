@@ -27,5 +27,14 @@ sealed interface CatalogUiState {
     data class Error(val error: DataError) : CatalogUiState
 }
 
-/** Producto listo para mostrar: el precio ya está convertido a ARS; la UI solo lo formatea. */
-data class ProductItemUi(val id: Int, val title: String, val imageUrl: String, val priceArs: BigDecimal)
+/**
+ * Producto listo para mostrar: el precio ya está convertido a ARS; la UI solo lo formatea.
+ * [quantityInCart] en 0 significa que no está en el carrito.
+ */
+data class ProductItemUi(
+    val id: Int,
+    val title: String,
+    val imageUrl: String,
+    val priceArs: BigDecimal,
+    val quantityInCart: Int = 0
+)
