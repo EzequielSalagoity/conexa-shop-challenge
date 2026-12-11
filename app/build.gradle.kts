@@ -49,6 +49,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // Robolectric necesita los recursos de Android (strings, drawables) para los tests de UI en la JVM.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 room {
@@ -109,6 +113,12 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
+
+    // Tests de UI de Compose en la JVM con Robolectric (corren con testDebugUnitTest, sin emulador)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     // Tests instrumentados
     androidTestImplementation(platform(libs.androidx.compose.bom))
