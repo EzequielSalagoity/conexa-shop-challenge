@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -31,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezequielsalagoity.conexashop.R
 import com.ezequielsalagoity.conexashop.domain.model.DataError
 import com.ezequielsalagoity.conexashop.domain.model.ProductSort
-import com.ezequielsalagoity.conexashop.ui.components.CartBadgeIcon
+import com.ezequielsalagoity.conexashop.ui.components.CartButton
 import com.ezequielsalagoity.conexashop.ui.components.ErrorContent
 import com.ezequielsalagoity.conexashop.ui.components.LoadingContent
 import com.ezequielsalagoity.conexashop.ui.components.MessageContent
@@ -85,9 +84,7 @@ fun CatalogScreen(
                     if (uiState is CatalogUiState.Success) {
                         SortMenuButton(selectedSort = uiState.sort, onSortSelect = onSortSelect)
                     }
-                    IconButton(onClick = onCartClick) {
-                        CartBadgeIcon(count = cartCount)
-                    }
+                    CartButton(count = cartCount, onClick = onCartClick, modifier = Modifier.padding(end = 8.dp))
                 }
             )
         }
@@ -213,7 +210,7 @@ private fun CatalogScreenPreview(uiState: CatalogUiState, query: String = "") {
     ConexaShopTheme {
         CatalogScreen(
             uiState = uiState,
-            cartCount = 3,
+            cartCount = 120,
             query = query,
             onQueryChange = {},
             onCategorySelect = {},
