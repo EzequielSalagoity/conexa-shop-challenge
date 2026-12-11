@@ -35,6 +35,9 @@ android {
 
     buildTypes {
         release {
+            // Firmado con la clave debug para que el APK del GitHub Release se pueda instalar sin keystore propio.
+            // En una app publicada en Play iría una clave de release guardada en los secrets del CI.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

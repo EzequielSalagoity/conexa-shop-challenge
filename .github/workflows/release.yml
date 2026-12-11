@@ -1,0 +1,57 @@
+name: Release
+
+# Arma el APK de release (R8 + firma debug) y lo publica en un GitHub Release al pushear un tag v*.
+# En los PRs que modifican este archivo solo compila y sube el APK como artefacto, para probar el workflow
+# antes de crear el tag; no publica nada.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/release.yml']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: APK de release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configurar JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # AGP crea la clave debug en el runner si no existe.
+      - name: Build release
+        run: ./gradlew assembleRelease
+
+      - name: Renombrar APK
+        run: |
+          VERSION="${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/release/app-release.apk "conexa-shop-${VERSION}.apk"
+          ls -l conexa-shop-*.apk
+
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: conexa-shop-*.apk
+
+      - name: Publicar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" conexa-shop-*.apk --title "$GITHUB_REF_NAME" --generate-notes
