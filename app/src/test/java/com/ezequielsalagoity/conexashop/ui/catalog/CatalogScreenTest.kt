@@ -4,11 +4,16 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ezequielsalagoity.conexashop.R
@@ -133,6 +138,32 @@ class CatalogScreenTest {
         setScreen(success(products = emptyList(), hasActiveFilters = true))
 
         composeRule.onNodeWithText(string(R.string.catalog_no_results)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `tocar fuera del buscador le quita el foco y cierra el teclado`() {
+        setScreen(success())
+        val searchField = composeRule.onNode(hasSetTextAction())
+
+        searchField.performClick()
+        searchField.assertIsFocused()
+
+        composeRule.onNodeWithText("Backpack").performClick()
+
+        searchField.assertIsNotFocused()
+    }
+
+    @Test
+    fun `scrollear la grilla le quita el foco al buscador`() {
+        val manyProducts = (1..20).map { ProductItemUi(it, "Product $it", "", "1000".toBigDecimal()) }
+        setScreen(success(products = manyProducts))
+        val searchField = composeRule.onNode(hasSetTextAction())
+        searchField.performClick()
+        searchField.assertIsFocused()
+
+        composeRule.onNodeWithText("Product 1").performTouchInput { swipeUp() }
+
+        searchField.assertIsNotFocused()
     }
 
     @Test
