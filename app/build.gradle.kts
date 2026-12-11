@@ -13,7 +13,10 @@ plugins {
 android {
     namespace = "com.ezequielsalagoity.conexashop"
     compileSdk {
-        version = release(37)
+        // Compose 1.13 y Coil 3.7 exigen compilar contra la API 37.1 o superior.
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
