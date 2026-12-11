@@ -50,6 +50,8 @@ room {
 }
 
 ktlint {
+    // Misma versión de ktlint en local, Android Studio y CI.
+    version.set("1.8.0")
     android.set(true)
 }
 
