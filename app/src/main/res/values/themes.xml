@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.ConexaShop" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- AppCompat porque MainActivity es AppCompatActivity (necesario para el idioma por app).
+         Los colores reales los pone Compose; este tema solo cubre la ventana antes del primer frame. -->
+    <style name="Theme.ConexaShop" parent="Theme.AppCompat.DayNight.NoActionBar" />
 </resources>

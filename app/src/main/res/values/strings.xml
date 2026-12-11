@@ -35,4 +35,13 @@
         <item quantity="other">%d products</item>
     </plurals>
     <string name="catalog_offline">Couldn\'t update the catalog. Showing saved products.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_language">Language</string>
+    <string name="option_system">System</string>
+    <!-- Cada idioma se muestra en su propio idioma, como en los ajustes de Android. -->
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
