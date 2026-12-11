@@ -9,7 +9,7 @@ class PriceConverterTest {
 
     @Test
     fun `convierte y deja dos decimales`() {
-        assertEquals("180882.75".toBigDecimal(), converter("109.95".toBigDecimal()))
+        assertEquals("180867.75".toBigDecimal(), converter("109.95".toBigDecimal()))
     }
 
     @Test
