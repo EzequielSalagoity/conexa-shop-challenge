@@ -33,4 +33,5 @@
         <item quantity="many">%d productos</item>
         <item quantity="other">%d productos</item>
     </plurals>
+    <string name="catalog_offline">No se pudo actualizar el catálogo. Mostrando los productos guardados.</string>
 </resources>

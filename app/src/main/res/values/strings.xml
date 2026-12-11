@@ -34,4 +34,5 @@
         <item quantity="one">%d product</item>
         <item quantity="other">%d products</item>
     </plurals>
+    <string name="catalog_offline">Couldn\'t update the catalog. Showing saved products.</string>
 </resources>
