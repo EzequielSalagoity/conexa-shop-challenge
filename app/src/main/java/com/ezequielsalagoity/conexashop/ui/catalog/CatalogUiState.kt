@@ -1,14 +1,28 @@
 package com.ezequielsalagoity.conexashop.ui.catalog
 
 import com.ezequielsalagoity.conexashop.domain.model.DataError
+import com.ezequielsalagoity.conexashop.domain.model.ProductSort
 import java.math.BigDecimal
 
-/** Estado inmutable de la pantalla de catálogo. */
+/**
+ * Estado inmutable de la pantalla de catálogo.
+ * El texto del buscador no está acá: vive como estado de Compose en el ViewModel para que el TextField
+ * se actualice de forma sincrónica (ver CatalogViewModel.query).
+ */
 sealed interface CatalogUiState {
     data object Loading : CatalogUiState
 
-    /** Una lista vacía se muestra como estado vacío. */
-    data class Success(val products: List<ProductItemUi>) : CatalogUiState
+    /**
+     * [products] ya viene filtrado y ordenado. [hasActiveFilters] distingue "no hay resultados para tu búsqueda"
+     * de "el catálogo está vacío". [sort] null es el orden de la API (Destacados).
+     */
+    data class Success(
+        val products: List<ProductItemUi>,
+        val categories: List<String>,
+        val selectedCategory: String?,
+        val sort: ProductSort?,
+        val hasActiveFilters: Boolean
+    ) : CatalogUiState
 
     data class Error(val error: DataError) : CatalogUiState
 }
