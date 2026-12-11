@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.ezequielsalagoity.conexashop.ui.catalog.CatalogRoute
+import com.ezequielsalagoity.conexashop.ui.navigation.ConexaShopNavHost
 import com.ezequielsalagoity.conexashop.ui.theme.ConexaShopTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,8 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ConexaShopTheme {
-                // Pantalla única por ahora: el NavHost con carrito y ajustes llega en el paso 6.
-                CatalogRoute()
+                ConexaShopNavHost()
             }
         }
     }
