@@ -4,4 +4,14 @@
     <string name="error_network">Revisá tu conexión a internet y volvé a intentar.</string>
     <string name="error_server">La tienda no responde en este momento. Probá de nuevo más tarde.</string>
     <string name="error_unknown">Algo salió mal al cargar el catálogo.</string>
+    <string name="search_placeholder">Buscar productos</string>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="catalog_no_results">No hay productos que coincidan con tu búsqueda.</string>
+    <string name="category_all">Todas</string>
+    <string name="sort_title">Ordenar</string>
+    <string name="sort_featured">Destacados</string>
+    <string name="sort_name_asc">Nombre: A a Z</string>
+    <string name="sort_name_desc">Nombre: Z a A</string>
+    <string name="sort_price_asc">Precio: menor a mayor</string>
+    <string name="sort_price_desc">Precio: mayor a menor</string>
 </resources>

@@ -1,17 +1,26 @@
 package com.ezequielsalagoity.conexashop.ui.catalog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -20,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezequielsalagoity.conexashop.R
 import com.ezequielsalagoity.conexashop.domain.model.DataError
+import com.ezequielsalagoity.conexashop.domain.model.ProductSort
 import com.ezequielsalagoity.conexashop.ui.components.ErrorContent
 import com.ezequielsalagoity.conexashop.ui.components.LoadingContent
 import com.ezequielsalagoity.conexashop.ui.components.MessageContent
@@ -29,15 +39,40 @@ import com.ezequielsalagoity.conexashop.ui.theme.ConexaShopTheme
 @Composable
 fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    CatalogScreen(uiState = uiState, onRetry = viewModel::onRetry, modifier = modifier)
+    CatalogScreen(
+        uiState = uiState,
+        query = viewModel.query,
+        onQueryChange = viewModel::onQueryChange,
+        onCategorySelect = viewModel::onCategorySelect,
+        onSortSelect = viewModel::onSortSelect,
+        onRetry = viewModel::onRetry,
+        modifier = modifier
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(uiState: CatalogUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun CatalogScreen(
+    uiState: CatalogUiState,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onCategorySelect: (String?) -> Unit,
+    onSortSelect: (ProductSort?) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(text = stringResource(R.string.app_name)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.app_name)) },
+                actions = {
+                    if (uiState is CatalogUiState.Success) {
+                        SortMenuButton(selectedSort = uiState.sort, onSortSelect = onSortSelect)
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (uiState) {
@@ -49,22 +84,76 @@ fun CatalogScreen(uiState: CatalogUiState, onRetry: () -> Unit, modifier: Modifi
                 modifier = contentModifier
             )
 
-            is CatalogUiState.Success -> if (uiState.products.isEmpty()) {
-                MessageContent(message = stringResource(R.string.catalog_empty), modifier = contentModifier)
-            } else {
-                ProductGrid(products = uiState.products, modifier = contentModifier)
-            }
+            is CatalogUiState.Success -> CatalogContent(
+                uiState = uiState,
+                query = query,
+                onQueryChange = onQueryChange,
+                onCategorySelect = onCategorySelect,
+                modifier = contentModifier
+            )
         }
     }
 }
 
 @Composable
-private fun ProductGrid(products: List<ProductItemUi>, modifier: Modifier = Modifier) {
+private fun CatalogContent(
+    uiState: CatalogUiState.Success,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onCategorySelect: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val gridState = rememberLazyGridState()
+    // La grilla usa keys: al cambiar la lista, Compose mantiene a la vista el primer producto visible y eso
+    // deja el scroll a mitad de camino. Cada cambio de filtro u orden vuelve arriba, para ver la lista desde el
+    // principio y en el orden de la API. Se compara contra el último filtro guardado para no volver arriba al rotar.
+    val filterKey = "${uiState.selectedCategory}|$query|${uiState.sort}"
+    var lastFilterKey by rememberSaveable { mutableStateOf(filterKey) }
+    LaunchedEffect(filterKey) {
+        if (filterKey != lastFilterKey) {
+            lastFilterKey = filterKey
+            gridState.scrollToItem(0)
+        }
+    }
+    Column(modifier = modifier.fillMaxSize()) {
+        SearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        )
+        CategoryChips(
+            categories = uiState.categories,
+            selectedCategory = uiState.selectedCategory,
+            onCategorySelect = onCategorySelect,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+        when {
+            uiState.products.isNotEmpty() -> ProductGrid(
+                products = uiState.products,
+                gridState = gridState,
+                modifier = Modifier.weight(1f)
+            )
+
+            uiState.hasActiveFilters -> MessageContent(
+                message = stringResource(R.string.catalog_no_results),
+                modifier = Modifier.weight(1f)
+            )
+
+            else -> MessageContent(message = stringResource(R.string.catalog_empty), modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ProductGrid(products: List<ProductItemUi>, gridState: LazyGridState, modifier: Modifier = Modifier) {
     // Adaptive: entran tantas columnas de al menos 160 dp como permita el ancho (2 en un teléfono vertical).
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
         modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
+        state = gridState,
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -80,17 +169,20 @@ private fun DataError.messageRes(): Int = when (this) {
     DataError.Unknown -> R.string.error_unknown
 }
 
-@Preview
+private val previewProducts = listOf(
+    ProductItemUi(1, "Fjallraven - Foldsack No. 1 Backpack", "", "180867.75".toBigDecimal()),
+    ProductItemUi(2, "Mens Casual Premium Slim Fit T-Shirts", "", "36677.69".toBigDecimal())
+)
+
 @Composable
-private fun CatalogScreenSuccessPreview() {
+private fun CatalogScreenPreview(uiState: CatalogUiState, query: String = "") {
     ConexaShopTheme {
         CatalogScreen(
-            uiState = CatalogUiState.Success(
-                listOf(
-                    ProductItemUi(1, "Fjallraven - Foldsack No. 1 Backpack", "", "180867.75".toBigDecimal()),
-                    ProductItemUi(2, "Mens Casual Premium Slim Fit T-Shirts", "", "36677.69".toBigDecimal())
-                )
-            ),
+            uiState = uiState,
+            query = query,
+            onQueryChange = {},
+            onCategorySelect = {},
+            onSortSelect = {},
             onRetry = {}
         )
     }
@@ -98,16 +190,35 @@ private fun CatalogScreenSuccessPreview() {
 
 @Preview
 @Composable
-private fun CatalogScreenErrorPreview() {
-    ConexaShopTheme {
-        CatalogScreen(uiState = CatalogUiState.Error(DataError.Network), onRetry = {})
-    }
+private fun CatalogScreenSuccessPreview() {
+    CatalogScreenPreview(
+        CatalogUiState.Success(
+            products = previewProducts,
+            categories = listOf("electronics", "jewelery", "men's clothing", "women's clothing"),
+            selectedCategory = "men's clothing",
+            sort = null,
+            hasActiveFilters = true
+        )
+    )
 }
 
 @Preview
 @Composable
-private fun CatalogScreenEmptyPreview() {
-    ConexaShopTheme {
-        CatalogScreen(uiState = CatalogUiState.Success(emptyList()), onRetry = {})
-    }
+private fun CatalogScreenNoResultsPreview() {
+    CatalogScreenPreview(
+        uiState = CatalogUiState.Success(
+            products = emptyList(),
+            categories = listOf("electronics", "jewelery"),
+            selectedCategory = null,
+            sort = null,
+            hasActiveFilters = true
+        ),
+        query = "zapatillas"
+    )
+}
+
+@Preview
+@Composable
+private fun CatalogScreenErrorPreview() {
+    CatalogScreenPreview(CatalogUiState.Error(DataError.Network))
 }
