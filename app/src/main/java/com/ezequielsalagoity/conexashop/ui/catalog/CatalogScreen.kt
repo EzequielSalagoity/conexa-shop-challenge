@@ -7,14 +7,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,6 +103,18 @@ private fun CatalogContent(
     onCategorySelect: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val gridState = rememberLazyGridState()
+    // La grilla usa keys: al cambiar la lista, Compose mantiene a la vista el primer producto visible y eso
+    // deja el scroll a mitad de camino. Cada cambio de filtro u orden vuelve arriba, para ver la lista desde el
+    // principio y en el orden de la API. Se compara contra el último filtro guardado para no volver arriba al rotar.
+    val filterKey = "${uiState.selectedCategory}|$query|${uiState.sort}"
+    var lastFilterKey by rememberSaveable { mutableStateOf(filterKey) }
+    LaunchedEffect(filterKey) {
+        if (filterKey != lastFilterKey) {
+            lastFilterKey = filterKey
+            gridState.scrollToItem(0)
+        }
+    }
     Column(modifier = modifier.fillMaxSize()) {
         SearchField(
             query = query,
@@ -112,7 +130,11 @@ private fun CatalogContent(
             modifier = Modifier.padding(vertical = 8.dp)
         )
         when {
-            uiState.products.isNotEmpty() -> ProductGrid(products = uiState.products, modifier = Modifier.weight(1f))
+            uiState.products.isNotEmpty() -> ProductGrid(
+                products = uiState.products,
+                gridState = gridState,
+                modifier = Modifier.weight(1f)
+            )
 
             uiState.hasActiveFilters -> MessageContent(
                 message = stringResource(R.string.catalog_no_results),
@@ -125,11 +147,12 @@ private fun CatalogContent(
 }
 
 @Composable
-private fun ProductGrid(products: List<ProductItemUi>, modifier: Modifier = Modifier) {
+private fun ProductGrid(products: List<ProductItemUi>, gridState: LazyGridState, modifier: Modifier = Modifier) {
     // Adaptive: entran tantas columnas de al menos 160 dp como permita el ancho (2 en un teléfono vertical).
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
         modifier = modifier,
+        state = gridState,
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
