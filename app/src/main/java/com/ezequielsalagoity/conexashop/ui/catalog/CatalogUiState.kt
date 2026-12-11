@@ -15,13 +15,15 @@ sealed interface CatalogUiState {
     /**
      * [products] ya viene filtrado y ordenado. [hasActiveFilters] distingue "no hay resultados para tu búsqueda"
      * de "el catálogo está vacío". [sort] null es el orden de la API (Destacados).
+     * [refreshError] no es null cuando no se pudo actualizar desde la API y se muestra el catálogo guardado.
      */
     data class Success(
         val products: List<ProductItemUi>,
         val categories: List<String>,
         val selectedCategory: String?,
         val sort: ProductSort?,
-        val hasActiveFilters: Boolean
+        val hasActiveFilters: Boolean,
+        val refreshError: DataError? = null
     ) : CatalogUiState
 
     data class Error(val error: DataError) : CatalogUiState

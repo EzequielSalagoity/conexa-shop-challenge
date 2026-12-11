@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.ezequielsalagoity.conexashop.domain.model.DataError
 import com.ezequielsalagoity.conexashop.domain.model.DataResult
 import com.ezequielsalagoity.conexashop.domain.model.Product
 import com.ezequielsalagoity.conexashop.domain.model.ProductSort
@@ -16,13 +17,15 @@ import com.ezequielsalagoity.conexashop.domain.usecase.AddToCartUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.DecreaseCartItemUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.FilterProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.GetCategoriesUseCase
-import com.ezequielsalagoity.conexashop.domain.usecase.GetProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartCountUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartUseCase
+import com.ezequielsalagoity.conexashop.domain.usecase.ObserveProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.PriceConverter
+import com.ezequielsalagoity.conexashop.domain.usecase.RefreshProductsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +39,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class CatalogViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val getProducts: GetProductsUseCase,
+    observeProducts: ObserveProductsUseCase,
+    private val refreshProducts: RefreshProductsUseCase,
     private val getCategories: GetCategoriesUseCase,
     private val filterProducts: FilterProductsUseCase,
     private val convertPrice: PriceConverter,
@@ -58,47 +62,58 @@ class CatalogViewModel @Inject constructor(
     private val selectedCategory = savedStateHandle.getStateFlow<String?>(KEY_CATEGORY, null)
     private val selectedSort = savedStateHandle.getStateFlow<String?>(KEY_SORT, null)
 
-    // Cada valor dispara una carga. Buffer de 1 para que tryEmit no se pierda si no hay carga en curso.
-    private val loadRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    // Cada valor dispara un refresh. Buffer de 1 para que tryEmit no se pierda si no hay uno en curso.
+    private val refreshRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /**
-     * null mientras carga; si no, el resultado de la API.
-     * Es un StateFlow para poder leer el último catálogo al agregar un producto al carrito.
+     * Estado del último pedido a la API. El primero arranca cuando la UI se suscribe (onStart), no en un init;
+     * flatMapLatest cancela uno en curso si llega un reintento.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val catalog: StateFlow<DataResult<List<Product>>?> = loadRequests
+    private val refreshStatus: Flow<RefreshStatus> = refreshRequests
         .onStart { emit(Unit) }
         .flatMapLatest {
             flow {
-                emit(null)
-                emit(getProducts())
+                emit(RefreshStatus.Loading)
+                val status = when (val result = refreshProducts()) {
+                    is DataResult.Success -> RefreshStatus.Done
+                    is DataResult.Error -> RefreshStatus.Failed(result.error)
+                }
+                emit(status)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     /**
-     * La primera carga arranca cuando la UI se suscribe (onStart), no en un init.
-     * flatMapLatest cancela una carga en curso si llega un reintento.
-     * WhileSubscribed(5s) mantiene el estado durante una rotación sin volver a cargar.
+     * Catálogo guardado en Room (la fuente de verdad); null hasta la primera lectura.
+     * Es un StateFlow para poder leer el producto al agregarlo al carrito.
      */
+    private val products: StateFlow<List<Product>?> = observeProducts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    /** WhileSubscribed(5s) mantiene el estado durante una rotación sin volver a pedir la API. */
     val uiState: StateFlow<CatalogUiState> = combine(
-        catalog,
+        combine(products, refreshStatus, ::Pair),
         snapshotFlow { query },
         selectedCategory,
         selectedSort,
         observeCart()
-    ) { result, query, category, sort, cart ->
-        when (result) {
-            null -> CatalogUiState.Loading
+    ) { (cached, status), query, category, sort, cart ->
+        when {
+            // Sin datos guardados: se espera a la API, y si falla se muestra el error a pantalla completa.
+            cached == null -> CatalogUiState.Loading
 
-            is DataResult.Error -> CatalogUiState.Error(result.error)
+            cached.isEmpty() && status is RefreshStatus.Loading -> CatalogUiState.Loading
 
-            is DataResult.Success -> buildSuccess(
-                products = result.data,
+            cached.isEmpty() && status is RefreshStatus.Failed -> CatalogUiState.Error(status.error)
+
+            // Con datos guardados se muestran siempre; si el refresh falló, la UI avisa sin taparlos.
+            else -> buildSuccess(
+                products = cached,
                 query = query,
                 category = category,
                 sort = sort?.let(ProductSort::valueOf),
-                quantities = cart.associate { it.productId to it.quantity }
+                quantities = cart.associate { it.productId to it.quantity },
+                refreshError = (status as? RefreshStatus.Failed)?.error
             )
         }
     }.stateIn(
@@ -112,7 +127,7 @@ class CatalogViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
 
     fun onRetry() {
-        loadRequests.tryEmit(Unit)
+        refreshRequests.tryEmit(Unit)
     }
 
     fun onQueryChange(value: String) {
@@ -131,7 +146,7 @@ class CatalogViewModel @Inject constructor(
 
     fun onAddToCart(productId: Int) {
         // El carrito guarda una copia del producto: se toma del catálogo ya cargado.
-        val product = (catalog.value as? DataResult.Success)?.data?.find { it.id == productId } ?: return
+        val product = products.value?.find { it.id == productId } ?: return
         viewModelScope.launch { addToCart(product) }
     }
 
@@ -144,7 +159,8 @@ class CatalogViewModel @Inject constructor(
         query: String,
         category: String?,
         sort: ProductSort?,
-        quantities: Map<Int, Int>
+        quantities: Map<Int, Int>,
+        refreshError: DataError?
     ): CatalogUiState.Success = CatalogUiState.Success(
         products = filterProducts(products, category, query, sort).map { product ->
             ProductItemUi(
@@ -158,8 +174,17 @@ class CatalogViewModel @Inject constructor(
         categories = getCategories(products),
         selectedCategory = category,
         sort = sort,
-        hasActiveFilters = category != null || query.isNotBlank()
+        hasActiveFilters = category != null || query.isNotBlank(),
+        refreshError = refreshError
     )
+
+    private sealed interface RefreshStatus {
+        data object Loading : RefreshStatus
+
+        data object Done : RefreshStatus
+
+        data class Failed(val error: DataError) : RefreshStatus
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

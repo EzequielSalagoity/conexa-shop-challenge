@@ -11,10 +11,11 @@ import com.ezequielsalagoity.conexashop.domain.usecase.AddToCartUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.DecreaseCartItemUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.FilterProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.GetCategoriesUseCase
-import com.ezequielsalagoity.conexashop.domain.usecase.GetProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartCountUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.ObserveCartUseCase
+import com.ezequielsalagoity.conexashop.domain.usecase.ObserveProductsUseCase
 import com.ezequielsalagoity.conexashop.domain.usecase.PriceConverter
+import com.ezequielsalagoity.conexashop.domain.usecase.RefreshProductsUseCase
 import com.ezequielsalagoity.conexashop.testutil.FakeCartRepository
 import com.ezequielsalagoity.conexashop.testutil.FakeProductRepository
 import com.ezequielsalagoity.conexashop.testutil.MainDispatcherRule
@@ -40,7 +41,8 @@ class CatalogViewModelTest {
 
     private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = CatalogViewModel(
         savedStateHandle = savedStateHandle,
-        getProducts = GetProductsUseCase(repository),
+        observeProducts = ObserveProductsUseCase(repository),
+        refreshProducts = RefreshProductsUseCase(repository),
         getCategories = GetCategoriesUseCase(),
         filterProducts = FilterProductsUseCase(),
         convertPrice = PriceConverter(usdToArsRate = "1645".toBigDecimal()),
@@ -74,6 +76,37 @@ class CatalogViewModelTest {
                 hasActiveFilters = false
             )
             assertEquals(expected, awaitItem())
+        }
+    }
+
+    @Test
+    fun `con catálogo guardado, un error de red muestra los productos y avisa`() = runTest {
+        repository.cached.value = listOf(backpack, ring)
+        repository.result = DataResult.Error(DataError.Network)
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            assertEquals(CatalogUiState.Loading, awaitItem())
+            // Los productos guardados se ven enseguida, sin esperar a la API.
+            val fromCache = awaitItem() as CatalogUiState.Success
+            assertEquals(listOf(1, 2), fromCache.productIds())
+            assertEquals(null, fromCache.refreshError)
+
+            val afterFailure = awaitItem() as CatalogUiState.Success
+            assertEquals(listOf(1, 2), afterFailure.productIds())
+            assertEquals(DataError.Network, afterFailure.refreshError)
+        }
+    }
+
+    @Test
+    fun `un refresh exitoso reemplaza el catálogo guardado`() = runTest {
+        repository.cached.value = listOf(backpack)
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            assertEquals(CatalogUiState.Loading, awaitItem())
+            assertEquals(listOf(1), awaitItem().productIds())
+            assertEquals(listOf(1, 2, 3), awaitItem().productIds())
         }
     }
 
