@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.ezequielsalagoity.conexashop.data.local.CartDao
 import com.ezequielsalagoity.conexashop.data.local.ConexaShopDatabase
+import com.ezequielsalagoity.conexashop.data.local.ProductDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,4 +23,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCartDao(database: ConexaShopDatabase): CartDao = database.cartDao()
+
+    @Provides
+    fun provideProductDao(database: ConexaShopDatabase): ProductDao = database.productDao()
 }
