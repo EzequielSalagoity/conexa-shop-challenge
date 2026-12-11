@@ -32,6 +32,18 @@ class CartRepositoryImpl @Inject constructor(private val dao: CartDao) : CartRep
     override suspend fun decreaseQuantity(productId: Int) {
         dao.decrementOrDelete(productId)
     }
+
+    override suspend fun increaseQuantity(productId: Int) {
+        dao.increment(productId)
+    }
+
+    override suspend fun removeProduct(productId: Int) {
+        dao.delete(productId)
+    }
+
+    override suspend fun clear() {
+        dao.deleteAll()
+    }
 }
 
 private fun CartItemEntity.toDomain() = CartItem(

@@ -35,4 +35,18 @@ class FakeCartRepository : CartRepository {
             }
         }
     }
+
+    override suspend fun increaseQuantity(productId: Int) {
+        items.update { current ->
+            current.map { if (it.productId == productId) it.copy(quantity = it.quantity + 1) else it }
+        }
+    }
+
+    override suspend fun removeProduct(productId: Int) {
+        items.update { current -> current.filterNot { it.productId == productId } }
+    }
+
+    override suspend fun clear() {
+        items.value = emptyList()
+    }
 }

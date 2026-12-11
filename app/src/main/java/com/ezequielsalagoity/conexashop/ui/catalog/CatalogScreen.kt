@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,7 +39,11 @@ import com.ezequielsalagoity.conexashop.ui.theme.ConexaShopTheme
 
 /** Punto de entrada con estado: conecta el ViewModel con la pantalla sin estado. */
 @Composable
-fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hiltViewModel()) {
+fun CatalogRoute(
+    onCartClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CatalogViewModel = hiltViewModel()
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
     CatalogScreen(
@@ -51,6 +56,7 @@ fun CatalogRoute(modifier: Modifier = Modifier, viewModel: CatalogViewModel = hi
         onAddToCart = viewModel::onAddToCart,
         onDecreaseInCart = viewModel::onDecreaseInCart,
         onRetry = viewModel::onRetry,
+        onCartClick = onCartClick,
         modifier = modifier
     )
 }
@@ -67,6 +73,7 @@ fun CatalogScreen(
     onAddToCart: (Int) -> Unit,
     onDecreaseInCart: (Int) -> Unit,
     onRetry: () -> Unit,
+    onCartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -78,7 +85,9 @@ fun CatalogScreen(
                     if (uiState is CatalogUiState.Success) {
                         SortMenuButton(selectedSort = uiState.sort, onSortSelect = onSortSelect)
                     }
-                    CartBadgeIcon(count = cartCount, modifier = Modifier.padding(end = 12.dp))
+                    IconButton(onClick = onCartClick) {
+                        CartBadgeIcon(count = cartCount)
+                    }
                 }
             )
         }
@@ -211,7 +220,8 @@ private fun CatalogScreenPreview(uiState: CatalogUiState, query: String = "") {
             onSortSelect = {},
             onAddToCart = {},
             onDecreaseInCart = {},
-            onRetry = {}
+            onRetry = {},
+            onCartClick = {}
         )
     }
 }
