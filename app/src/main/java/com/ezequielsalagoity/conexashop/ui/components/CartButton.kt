@@ -11,7 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ezequielsalagoity.conexashop.R
 
-private const val MaxBadgeCount = 99
+private const val MAX_BADGE_COUNT = 99
 
 /**
  * Botón del carrito con la cantidad de unidades. El badge se oculta con el carrito vacío y muestra "99+" desde 100,
@@ -25,7 +25,7 @@ fun CartButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier,
         badge = {
             if (count > 0) {
-                Badge { Text(text = if (count > MaxBadgeCount) "$MaxBadgeCount+" else count.toString()) }
+                Badge { Text(text = if (count > MAX_BADGE_COUNT) "$MAX_BADGE_COUNT+" else count.toString()) }
             }
         }
     ) {
