@@ -15,8 +15,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ConexaShop">
+        <!-- configChanges: al cambiar el idioma desde Ajustes la Activity no se recrea (evita el destello negro);
+             Compose recibe la nueva configuración y stringResource vuelve a leer los textos. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.ConexaShop"
