@@ -314,7 +314,6 @@ El historial tiene un PR por paso del desarrollo, con commits convencionales.
 - **Screenshot tests** con Roborazzi.
 - **SonarCloud** con cobertura de tests (Kover o JaCoCo) en el CI.
 - **Publicación:** firma con un keystore real, AAB y Play App Signing.
-- **Monitoreo:** Firebase Crashlytics y Analytics.
 
 ## Uso de IA
 
