@@ -305,14 +305,16 @@ El historial tiene un PR por paso del desarrollo, con commits convencionales.
 
 ## Mejoras futuras
 
-- **Accesibilidad:** descripciones de contenido, tamaños táctiles y pruebas con TalkBack.
+- **Accesibilidad:** descripciones para TalkBack, áreas táctiles de 48 dp y revisión de contraste.
 - **Pantallas grandes:** layout de dos paneles con catálogo y carrito lado a lado en tablets.
 - **Detalle de producto:** pantalla con descripción y rating, que la API ya devuelve.
 - **Skeleton cards** durante la carga en lugar del indicador circular.
-- **Cotización real** del dólar desde una API, en lugar del valor fijo.
+- **Cotización real** del dólar desde una API o Remote Config, en lugar del valor fijo.
 - **Tests de arquitectura** con Konsist, para que las reglas de capas se verifiquen solas.
-- **Screenshot tests** con Roborazzi y análisis con SonarCloud en el CI.
-- **Modularizar** por feature si la app crece.
+- **Screenshot tests** con Roborazzi.
+- **SonarCloud** con cobertura de tests (Kover o JaCoCo) en el CI.
+- **Publicación:** firma con un keystore real, AAB y Play App Signing.
+- **Monitoreo:** Firebase Crashlytics y Analytics.
 
 ## Uso de IA
 
