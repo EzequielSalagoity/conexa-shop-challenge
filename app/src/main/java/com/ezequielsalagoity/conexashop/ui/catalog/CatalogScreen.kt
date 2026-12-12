@@ -1,5 +1,7 @@
 package com.ezequielsalagoity.conexashop.ui.catalog
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +31,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -101,8 +114,23 @@ fun CatalogScreen(
             if (result == SnackbarResult.ActionPerformed) onRetry()
         }
     }
+    // Compose no cierra el teclado al tocar afuera: el foco queda en el buscador hasta que algo lo saca.
+    // Cualquier toque fuera del buscador (contenido, barra superior o sus íconos) se lo saca.
+    val focusManager = LocalFocusManager.current
+    // Se leen solo dentro de pointerInput (no en la composición), así que actualizarlos no recompone.
+    var searchFieldBounds by remember { mutableStateOf(Rect.Zero) }
+    var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier
+            .onGloballyPositioned { screenCoordinates = it }
+            .pointerInput(focusManager) {
+                // Pass Initial: se ve el toque antes que los hijos y sin consumirlo, así los botones siguen andando.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val position = screenCoordinates?.localToWindow(down.position) ?: return@awaitEachGesture
+                    if (!searchFieldBounds.contains(position)) focusManager.clearFocus()
+                }
+            },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -139,6 +167,7 @@ fun CatalogScreen(
                 onCategorySelect = onCategorySelect,
                 onAddToCart = onAddToCart,
                 onDecreaseInCart = onDecreaseInCart,
+                onSearchFieldPositioned = { searchFieldBounds = it },
                 modifier = contentModifier
             )
         }
@@ -153,6 +182,7 @@ private fun CatalogContent(
     onCategorySelect: (String?) -> Unit,
     onAddToCart: (Int) -> Unit,
     onDecreaseInCart: (Int) -> Unit,
+    onSearchFieldPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyGridState()
@@ -167,6 +197,17 @@ private fun CatalogContent(
             gridState.scrollToItem(0)
         }
     }
+    // El toque afuera lo detecta CatalogScreen (incluye la barra superior); acá solo el scroll de la grilla.
+    val focusManager = LocalFocusManager.current
+    val clearFocusOnUserScroll = remember(focusManager) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                // Solo el scroll del usuario: el scrollToItem(0) al filtrar no pasa por acá y no cierra el teclado.
+                if (source == NestedScrollSource.UserInput) focusManager.clearFocus()
+                return Offset.Zero
+            }
+        }
+    }
     Column(modifier = modifier.fillMaxSize()) {
         SearchField(
             query = query,
@@ -174,6 +215,7 @@ private fun CatalogContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
+                .onGloballyPositioned { onSearchFieldPositioned(it.boundsInWindow()) }
         )
         CategoryChips(
             categories = uiState.categories,
@@ -187,7 +229,9 @@ private fun CatalogContent(
                 gridState = gridState,
                 onAddToCart = onAddToCart,
                 onDecreaseInCart = onDecreaseInCart,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(clearFocusOnUserScroll)
             )
 
             uiState.hasActiveFilters -> MessageContent(
