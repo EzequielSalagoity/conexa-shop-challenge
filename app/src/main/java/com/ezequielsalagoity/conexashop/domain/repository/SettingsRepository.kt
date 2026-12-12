@@ -12,6 +12,6 @@ interface SettingsRepository {
 
     fun observeLanguage(): Flow<AppLanguage>
 
-    /** No es suspend: Android aplica el idioma en el momento y recrea la Activity. */
+    /** No es suspend: AppCompat aplica el idioma en el momento y la UI se recompone con los textos nuevos. */
     fun setLanguage(language: AppLanguage)
 }

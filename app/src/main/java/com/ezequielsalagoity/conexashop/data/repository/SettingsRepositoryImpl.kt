@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 
 /**
  * El tema se guarda en DataStore. El idioma lo guarda AppCompat, que no expone un Flow: por eso se refleja en un
- * StateFlow propio. Como el repositorio es singleton, sobrevive a la recreación de la Activity al cambiar el idioma.
+ * StateFlow propio. Es singleton, así que el estado se mantiene aunque la Activity se recree.
  */
 class SettingsRepositoryImpl @Inject constructor(
     private val dataStore: DataStore<Preferences>,
