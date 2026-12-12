@@ -274,7 +274,7 @@ com.ezequielsalagoity.conexashop
 | Idioma | Idiomas por app con AppCompat, aplicados sin recrear la Activity | Es la API oficial: en Android 13+ se integra con los ajustes del sistema y AppCompat la extiende a versiones anteriores. Manejar el cambio de configuración evita el parpadeo al cambiar. Los nombres de idioma se muestran en su propio idioma, como en Android. |
 | Splash | SplashScreen API, retenida hasta tener el tema guardado | Evita que la app arranque un instante con el tema claro y salte al oscuro. |
 | Tests | Fakes para los ViewModels, MockK para los repositorios, Robolectric para la UI | Los fakes se comportan como un repositorio real y hacen los tests más legibles. MockK simula Retrofit y los DAOs. Robolectric corre los tests de Compose en la JVM, así que entran en el CI sin emulador. |
-| Calidad | ktlint y detekt en el CI | El formato y los olores de código se revisan solos en cada PR. Se usa detekt 2.0.0-alpha.7 porque es la única versión compatible con AGP 9. |
+| Calidad | ktlint y detekt en el CI | El formato y los *code smells* (código duplicado, funciones demasiado largas o complejas) se revisan solos en cada PR. Se usa detekt 2.0.0-alpha.7 porque es la única versión compatible con AGP 9. |
 | Release | APK con R8 publicado al crear un tag `v*` | Generar un release en cada PR no aporta: el CI ya compila. El tag marca una versión real. El APK se firma con la clave debug para que se pueda instalar sin manejar secretos. |
 | Accesibilidad | Fuera del alcance | Se priorizó el resto de los plus. Queda en mejoras futuras. |
 
