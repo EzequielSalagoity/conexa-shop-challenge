@@ -41,7 +41,6 @@ fun ProductCard(
             Text(
                 text = product.title,
                 style = MaterialTheme.typography.bodyMedium,
-                // Siempre 2 líneas: un título corto reserva el mismo alto y todas las tarjetas quedan iguales.
                 minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

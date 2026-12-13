@@ -71,7 +71,6 @@ fun CartScreen(
     onClearCart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Estado efímero de UI: rememberSaveable mantiene el diálogo abierto al rotar.
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
     val hasItems = uiState is CartUiState.Content && uiState.items.isNotEmpty()
 
@@ -173,7 +172,6 @@ private fun CartItemRow(
         ) {
             ProductImage(imageUrl = item.imageUrl, modifier = Modifier.size(72.dp), contentPadding = 4.dp)
             Column(modifier = Modifier.weight(1f)) {
-                // Título con el tacho arriba a la derecha.
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         text = item.title,
@@ -196,7 +194,6 @@ private fun CartItemRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)
                 )
-                // Contador y subtotal en la misma fila, centrados verticalmente entre sí.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDecrease) {
                         Icon(

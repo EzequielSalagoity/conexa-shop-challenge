@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 abstract class CartDao {
 
-    /** Room vuelve a emitir cada vez que cambia la tabla. */
     @Query("SELECT * FROM cart_items ORDER BY addedAt")
     abstract fun observeAll(): Flow<List<CartItemEntity>>
 
@@ -31,13 +30,11 @@ abstract class CartDao {
     @Query("DELETE FROM cart_items")
     abstract suspend fun deleteAll()
 
-    /** Suma una unidad o inserta el producto, en una sola transacción. */
     @Transaction
     open suspend fun addOrIncrement(item: CartItemEntity) {
         if (increment(item.productId) == 0) insert(item)
     }
 
-    /** Resta una unidad o borra el producto si tenía 1, en una sola transacción. */
     @Transaction
     open suspend fun decrementOrDelete(productId: Int) {
         if (decrement(productId) == 0) delete(productId)

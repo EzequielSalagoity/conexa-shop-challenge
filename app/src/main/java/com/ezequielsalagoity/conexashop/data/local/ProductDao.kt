@@ -6,6 +6,10 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Caché del catálogo. replaceAll lo reemplaza entero en una transacción: quien observa nunca ve la tabla vacía
+ * y desaparecen los productos que la API ya no devuelve.
+ */
 @Dao
 abstract class ProductDao {
 
@@ -18,10 +22,6 @@ abstract class ProductDao {
     @Query("DELETE FROM products")
     protected abstract suspend fun deleteAll()
 
-    /**
-     * Reemplaza todo el catálogo en una transacción: quien observa nunca ve la tabla vacía a mitad de camino,
-     * y desaparecen los productos que la API ya no devuelve.
-     */
     @Transaction
     open suspend fun replaceAll(products: List<ProductEntity>) {
         deleteAll()

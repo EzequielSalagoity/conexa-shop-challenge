@@ -16,6 +16,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/**
+ * El estado sale de observar el carrito: Room emite cada cambio y los totales se recalculan solos.
+ * La confirmación de vaciar el carrito vive en la UI; onClearCart se llama ya confirmado.
+ */
 @HiltViewModel
 class CartViewModel @Inject constructor(
     observeCart: ObserveCartUseCase,
@@ -26,7 +30,6 @@ class CartViewModel @Inject constructor(
     private val clearCart: ClearCartUseCase
 ) : ViewModel() {
 
-    /** Room emite cada cambio del carrito y los totales se recalculan solos. */
     val uiState: StateFlow<CartUiState> = observeCart()
         .map { items ->
             val summary = getCartSummary(items)
@@ -63,7 +66,6 @@ class CartViewModel @Inject constructor(
         viewModelScope.launch { removeFromCart(productId) }
     }
 
-    /** Se llama después de que el usuario confirmó en el diálogo. */
     fun onClearCart() {
         viewModelScope.launch { clearCart() }
     }
