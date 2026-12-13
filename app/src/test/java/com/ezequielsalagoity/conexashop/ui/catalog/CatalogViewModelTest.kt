@@ -87,7 +87,6 @@ class CatalogViewModelTest {
 
         viewModel.uiState.test {
             assertEquals(CatalogUiState.Loading, awaitItem())
-            // Los productos guardados se ven enseguida, sin esperar a la API.
             val fromCache = awaitItem() as CatalogUiState.Success
             assertEquals(listOf(1, 2), fromCache.productIds())
             assertEquals(null, fromCache.refreshError)

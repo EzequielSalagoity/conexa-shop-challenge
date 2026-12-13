@@ -26,7 +26,6 @@ class SettingsRepositoryImpl @Inject constructor(
     private val language = MutableStateFlow(AppLanguage.fromTag(localeController.currentLanguageTag()))
 
     override fun observeThemeMode(): Flow<ThemeMode> = dataStore.data.map { preferences ->
-        // Un valor desconocido (por ejemplo, de una versión futura) vuelve a SYSTEM en lugar de romper.
         ThemeMode.entries.firstOrNull { it.name == preferences[THEME_MODE_KEY] } ?: ThemeMode.SYSTEM
     }
 

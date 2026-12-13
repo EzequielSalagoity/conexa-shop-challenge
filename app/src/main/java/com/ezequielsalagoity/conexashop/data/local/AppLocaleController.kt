@@ -21,7 +21,6 @@ class AppCompatLocaleController @Inject constructor() : AppLocaleController {
         AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
 
     override fun setLanguageTag(tag: String) {
-        // Una lista vacía significa "usar el idioma del sistema".
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
 }

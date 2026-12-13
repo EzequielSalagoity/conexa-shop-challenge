@@ -83,6 +83,10 @@ fun CatalogRoute(
     )
 }
 
+/**
+ * Si hay catálogo guardado y la API falla, avisa con un snackbar en vez de tapar los productos.
+ * Compose no cierra el teclado al tocar afuera: un toque fuera del buscador le saca el foco, sin consumir el toque.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(
@@ -100,7 +104,6 @@ fun CatalogScreen(
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    // Con catálogo guardado y la API caída, se avisa con un snackbar en vez de tapar los productos.
     val refreshError = (uiState as? CatalogUiState.Success)?.refreshError
     val offlineMessage = stringResource(R.string.catalog_offline)
     val retryLabel = stringResource(R.string.retry)
@@ -114,17 +117,13 @@ fun CatalogScreen(
             if (result == SnackbarResult.ActionPerformed) onRetry()
         }
     }
-    // Compose no cierra el teclado al tocar afuera: el foco queda en el buscador hasta que algo lo saca.
-    // Cualquier toque fuera del buscador (contenido, barra superior o sus íconos) se lo saca.
     val focusManager = LocalFocusManager.current
-    // Se leen solo dentro de pointerInput (no en la composición), así que actualizarlos no recompone.
     var searchFieldBounds by remember { mutableStateOf(Rect.Zero) }
     var screenCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     Scaffold(
         modifier = modifier
             .onGloballyPositioned { screenCoordinates = it }
             .pointerInput(focusManager) {
-                // Pass Initial: se ve el toque antes que los hijos y sin consumirlo, así los botones siguen andando.
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val position = screenCoordinates?.localToWindow(down.position) ?: return@awaitEachGesture
@@ -174,6 +173,10 @@ fun CatalogScreen(
     }
 }
 
+/**
+ * Cada cambio de filtro u orden vuelve la grilla arriba (salvo al rotar),
+ * y el scroll del usuario cierra el teclado.
+ */
 @Composable
 private fun CatalogContent(
     uiState: CatalogUiState.Success,
@@ -186,9 +189,6 @@ private fun CatalogContent(
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyGridState()
-    // La grilla usa keys: al cambiar la lista, Compose mantiene a la vista el primer producto visible y eso
-    // deja el scroll a mitad de camino. Cada cambio de filtro u orden vuelve arriba, para ver la lista desde el
-    // principio y en el orden de la API. Se compara contra el último filtro guardado para no volver arriba al rotar.
     val filterKey = "${uiState.selectedCategory}|$query|${uiState.sort}"
     var lastFilterKey by rememberSaveable { mutableStateOf(filterKey) }
     LaunchedEffect(filterKey) {
@@ -197,12 +197,10 @@ private fun CatalogContent(
             gridState.scrollToItem(0)
         }
     }
-    // El toque afuera lo detecta CatalogScreen (incluye la barra superior); acá solo el scroll de la grilla.
     val focusManager = LocalFocusManager.current
     val clearFocusOnUserScroll = remember(focusManager) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                // Solo el scroll del usuario: el scrollToItem(0) al filtrar no pasa por acá y no cierra el teclado.
                 if (source == NestedScrollSource.UserInput) focusManager.clearFocus()
                 return Offset.Zero
             }
@@ -252,7 +250,6 @@ private fun ProductGrid(
     onDecreaseInCart: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Adaptive: entran tantas columnas de al menos 160 dp como permita el ancho (2 en un teléfono vertical).
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
         modifier = modifier,

@@ -18,7 +18,6 @@ class ConexaShopApplication :
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
         .apply {
-            // En debug, Coil escribe en Logcat (tag "ImageLoader") el resultado de cada imagen.
             if (BuildConfig.DEBUG) logger(DebugLogger())
         }
         .build()

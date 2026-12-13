@@ -51,7 +51,6 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifi
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        // Filtra mientras se escribe: el botón del teclado solo lo cierra.
         keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() })
     )
 }
@@ -96,7 +95,6 @@ fun SortMenuButton(selectedSort: ProductSort?, onSortSelect: (ProductSort?) -> U
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            // null es "Destacados": el orden en que la API devuelve los productos.
             (listOf(null) + ProductSort.entries).forEach { sort ->
                 DropdownMenuItem(
                     text = { Text(text = stringResource(sort.labelRes())) },

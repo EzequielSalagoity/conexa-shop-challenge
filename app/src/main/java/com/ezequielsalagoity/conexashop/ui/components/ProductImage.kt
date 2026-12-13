@@ -29,6 +29,7 @@ import com.ezequielsalagoity.conexashop.R
 /**
  * Foto del producto con un placeholder mientras carga y un ícono si falla.
  * Se usa AsyncImage + onState en vez de SubcomposeAsyncImage, que es más lento dentro de una grilla lazy.
+ * El fondo es blanco también en modo oscuro porque las fotos de FakeStore tienen fondo blanco.
  */
 @Composable
 fun ProductImage(imageUrl: String, modifier: Modifier = Modifier, contentPadding: Dp = 12.dp) {
@@ -37,7 +38,6 @@ fun ProductImage(imageUrl: String, modifier: Modifier = Modifier, contentPadding
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            // Las fotos de FakeStore tienen fondo blanco: se mantiene blanco también en modo oscuro.
             .background(Color.White),
         contentAlignment = Alignment.Center
     ) {

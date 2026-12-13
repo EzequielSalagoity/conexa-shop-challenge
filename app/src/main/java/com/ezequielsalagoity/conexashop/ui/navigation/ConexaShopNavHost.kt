@@ -22,11 +22,13 @@ data object CartDestination
 @Serializable
 data object SettingsDestination
 
+/**
+ * Los clics de navegación usan dropUnlessResumed: dos toques rápidos en "Volver" harían dos popBackStack
+ * y sacarían también el catálogo.
+ */
 @Composable
 fun ConexaShopNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    // Deslizamiento horizontal en lugar del fade por defecto: al entrar, la pantalla nueva llega desde el final
-    // (derecha en LTR) empujando a la anterior; al volver, al revés. Start/End respetan los idiomas RTL.
     NavHost(
         navController = navController,
         startDestination = CatalogDestination,
@@ -36,8 +38,6 @@ fun ConexaShopNavHost(modifier: Modifier = Modifier) {
         popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End) },
         popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End) }
     ) {
-        // dropUnlessResumed ignora toques mientras la pantalla no está activa (por ejemplo, durante la transición).
-        // Sin esto, dos toques rápidos en "Volver" hacen dos popBackStack y sacan también el catálogo.
         composable<CatalogDestination> {
             CatalogRoute(
                 onCartClick = dropUnlessResumed { navController.navigate(CartDestination) },
